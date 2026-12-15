@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Dict, List, NoReturn, Optional
+from typing import Any, Callable, Dict, List, NoReturn, Optional
 
 from plugin.sdk.plugin import (
     NekoPluginBase,
@@ -68,6 +68,7 @@ _DDG_HTML_URL = "https://html.duckduckgo.com/html/"
 _DDG_LITE_URL = "https://lite.duckduckgo.com/lite/"
 _ANYSEARCH_SEARCH_URL = "https://api.anysearch.com/v1/search"
 _ANYSEARCH_MAX_RESULTS = 20
+_WEBROUTER_MAX_RESULTS = 20
 _BAIDU_HOME_URL = "https://www.baidu.com/"
 _BAIDU_SEARCH_URL = "https://www.baidu.com/s"
 _BAIDU_MOBILE_SEARCH_URL = "https://m.baidu.com/s"
@@ -104,7 +105,7 @@ def _search_sdk_error(error: Exception) -> SdkError:
 
 def _select_backend(configured: object, country: Optional[str]) -> str:
     backend = str(configured or "auto").strip().lower()
-    if backend in {"anysearch", "baidu", "duckduckgo"}:
+    if backend in {"anysearch", "baidu", "duckduckgo", "webrouter"}:
         return backend
     return "anysearch"
 
@@ -518,6 +519,66 @@ async def _search_anysearch(
     return results
 
 
+def _default_webrouter_factory() -> Any:
+    from web_router import AsyncWebRouter
+
+    # use_environment=False: never read provider API keys from the environment
+    # or .env files, so keys set for other tools are not sent or billed.
+    return AsyncWebRouter(use_environment=False)
+
+
+async def _search_webrouter(
+    query: str,
+    max_results: int = 8,
+    *,
+    timeout: float,
+    router_factory: Optional[Callable[[], Any]] = None,
+) -> List[Dict[str, str]]:
+    """Search through WebRouter, which tries several keyless providers in turn.
+
+    Only used when the backend is set to ``webrouter`` explicitly; ``auto`` is
+    unchanged. A new router per call keeps it inside the current event loop.
+    """
+    result_limit = max(1, min(int(max_results), _WEBROUTER_MAX_RESULTS))
+    factory = router_factory or _default_webrouter_factory
+    try:
+        async with factory() as router:
+            response = await router.search(
+                query,
+                max_results=result_limit,
+                timeout=timeout,
+                data_apis=False,
+            )
+    except Exception as error:
+        raise SearchResponseError(
+            f"WebRouter 搜索失败（{type(error).__name__}）"
+        ) from error
+
+    results: List[Dict[str, str]] = []
+    for item in getattr(response, "results", None) or []:
+        title = _clip_untrusted_text(
+            sanitize_text(str(getattr(item, "title", "") or "")),
+            MAX_TITLE_LEN,
+        )
+        url = sanitize_text(str(getattr(item, "url", "") or ""))
+        if not title or not is_http_url(url):
+            continue
+        snippet = _clip_untrusted_text(
+            sanitize_text(
+                str(
+                    getattr(item, "description", "")
+                    or getattr(item, "content", "")
+                    or ""
+                )
+            ),
+            MAX_SNIPPET_LEN,
+        )
+        results.append({"title": title, "url": url, "snippet": snippet})
+        if len(results) >= result_limit:
+            break
+    return results
+
+
 # ---------------------------------------------------------------------------
 # Plugin class
 # ---------------------------------------------------------------------------
@@ -547,6 +608,7 @@ class WebSearchPlugin(NekoPluginBase):
             "anysearch": self._coordinator,
             "baidu": SearchCoordinator(),
             "duckduckgo": SearchCoordinator(),
+            "webrouter": SearchCoordinator(),
         }
 
     def _get_client(self) -> httpx.AsyncClient:
@@ -643,7 +705,7 @@ class WebSearchPlugin(NekoPluginBase):
         configured_backend = str(self._cfg.get("backend", "auto")).strip().lower()
         self._configured_backend = (
             configured_backend
-            if configured_backend in {"auto", "anysearch", "baidu", "duckduckgo"}
+            if configured_backend in {"auto", "anysearch", "baidu", "duckduckgo", "webrouter"}
             else "auto"
         )
         raw_api_key = self._cfg.get("anysearch_api_key", "")
@@ -680,6 +742,12 @@ class WebSearchPlugin(NekoPluginBase):
                 min_interval_seconds=defs["ddg_min_interval"],
                 cooldown_seconds=defs["ddg_cooldown"],
                 max_cooldown_seconds=defs["ddg_max_cooldown"],
+            ),
+            "webrouter": SearchCoordinator(
+                **common_coordinator_options,
+                min_interval_seconds=defs["min_interval"],
+                cooldown_seconds=defs["cooldown"],
+                max_cooldown_seconds=defs["cooldown"],
             ),
         }
         # Keep the historical attribute for integrations that inspect the
@@ -808,10 +876,10 @@ class WebSearchPlugin(NekoPluginBase):
         preferred_backend: Optional[str] = None,
     ) -> List[Dict[str, str]]:
         defs = self._defaults()
-        requested_backend = backend if backend in {"anysearch", "baidu", "duckduckgo"} else None
+        requested_backend = backend if backend in {"anysearch", "baidu", "duckduckgo", "webrouter"} else None
         hinted_backend = (
             preferred_backend
-            if preferred_backend in {"anysearch", "baidu", "duckduckgo"}
+            if preferred_backend in {"anysearch", "baidu", "duckduckgo", "webrouter"}
             else None
         )
         primary_backend = requested_backend or hinted_backend or self._backend
@@ -840,6 +908,13 @@ class WebSearchPlugin(NekoPluginBase):
             key = (backend, normalized_query, max_results)
 
             async def fetch() -> List[Dict[str, str]]:
+                if backend == "webrouter":
+                    # WebRouter manages its own HTTP clients.
+                    return await _search_webrouter(
+                        query,
+                        max_results,
+                        timeout=timeout,
+                    )
                 client = self._get_client()
                 retry_base_delay = (
                     defs["ddg_retry_base_delay"]
@@ -989,8 +1064,8 @@ class WebSearchPlugin(NekoPluginBase):
                 },
                 "backend": {
                     "type": "string",
-                    "enum": ["auto", "anysearch", "baidu", "duckduckgo"],
-                    "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+                    "enum": ["auto", "anysearch", "baidu", "duckduckgo", "webrouter"],
+                    "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
                     "default": "auto",
                 },
             },
@@ -1069,8 +1144,8 @@ class WebSearchPlugin(NekoPluginBase):
                 },
                 "backend": {
                     "type": "string",
-                    "enum": ["auto", "anysearch", "baidu", "duckduckgo"],
-                    "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+                    "enum": ["auto", "anysearch", "baidu", "duckduckgo", "webrouter"],
+                    "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
                     "default": "auto",
                 },
             },

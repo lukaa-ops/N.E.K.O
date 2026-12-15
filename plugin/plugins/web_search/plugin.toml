@@ -33,6 +33,8 @@ enabled = true
 # Baidu and known non-CN falls back to DuckDuckGo.
 # Set anysearch, baidu or duckduckgo to force that source without cross-engine
 # fallback. An entry-level explicit backend also disables cross-engine fallback.
+# Set webrouter for keyless WebRouter search, which tries several providers in
+# turn and never reads provider API keys from the environment. auto never uses it.
 backend = "auto"
 # Optional. Without a key, AnySearch uses anonymous access with lower limits.
 anysearch_api_key = ""

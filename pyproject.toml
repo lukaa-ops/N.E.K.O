@@ -59,6 +59,9 @@ dependencies = [
   # (nekopower/runtime/tools/web.py) and the MCP adapter plugin, which imports
   # it at module load. Declared here because no other dependency pulls it in.
   "markdownify>=1.2.2",
+  # Optional keyless search source for the web_search plugin (backend = "webrouter").
+  # Imported only when that backend is selected; built with use_environment=False.
+  "webrouter>=0.18,<0.19",
   "bilibili-api-dev==18.0.0a2",
   # Twitch read-only Helix/EventSub integration. OAuth Device Code Flow remains
   # in-tree because TwitchIO 3.2 does not expose the client-secret-free flow.

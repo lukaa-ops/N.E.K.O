@@ -167,7 +167,7 @@
         "backend": {
           "type": "string",
           "title": "Search source",
-          "description": "Auto tries AnySearch first, then falls back by region; a fixed source disables cross-engine fallback.",
+          "description": "Auto tries AnySearch first, then falls back by region; a fixed source disables cross-engine fallback. WebRouter needs no key and tries several search services in turn; select it manually.",
           "x-title-i18n": {
             "zh-CN": "搜索来源",
             "zh-TW": "搜尋來源",
@@ -179,20 +179,21 @@
             "pt": "Fonte de pesquisa"
           },
           "x-description-i18n": {
-            "zh-CN": "自动模式优先使用 AnySearch，失败后按地区回退；指定来源后不跨引擎回退。",
-            "zh-TW": "自動模式優先使用 AnySearch，失敗後依地區切換；指定來源後不跨引擎切換。",
-            "en": "Auto tries AnySearch first, then falls back by region; a fixed source disables cross-engine fallback.",
-            "ja": "自動では AnySearch を優先し、失敗時は地域に応じて切り替えます。固定指定では切り替えません。",
-            "ko": "자동 모드는 AnySearch를 우선 사용하고 실패 시 지역별로 대체합니다. 소스 지정 시 다른 엔진으로 전환하지 않습니다.",
-            "ru": "Автоматический режим сначала использует AnySearch, затем резервный источник по региону; фиксированный источник отключает переключение.",
-            "es": "El modo automático usa AnySearch primero y cambia según la región si falla; una fuente fija desactiva el cambio.",
-            "pt": "O modo automático tenta AnySearch primeiro e usa outra fonte conforme a região se falhar; uma fonte fixa desativa a troca."
+            "zh-CN": "自动模式优先使用 AnySearch，失败后按地区回退；指定来源后不跨引擎回退。WebRouter 无需密钥，会依次尝试多个搜索服务，需手动选择。",
+            "zh-TW": "自動模式優先使用 AnySearch，失敗後依地區切換；指定來源後不跨引擎切換。WebRouter 無需金鑰，會依序嘗試多個搜尋服務，需手動選擇。",
+            "en": "Auto tries AnySearch first, then falls back by region; a fixed source disables cross-engine fallback. WebRouter needs no key and tries several search services in turn; select it manually.",
+            "ja": "自動では AnySearch を優先し、失敗時は地域に応じて切り替えます。固定指定では切り替えません。WebRouter はキー不要で、複数の検索サービスを順に試します（手動で選択）。",
+            "ko": "자동 모드는 AnySearch를 우선 사용하고 실패 시 지역별로 대체합니다. 소스 지정 시 다른 엔진으로 전환하지 않습니다. WebRouter는 키 없이 여러 검색 서비스를 차례로 시도합니다(직접 선택).",
+            "ru": "Автоматический режим сначала использует AnySearch, затем резервный источник по региону; фиксированный источник отключает переключение. WebRouter работает без ключа и по очереди пробует несколько поисковых сервисов; выбирается вручную.",
+            "es": "El modo automático usa AnySearch primero y cambia según la región si falla; una fuente fija desactiva el cambio. WebRouter no necesita clave y prueba varios servicios de búsqueda por turnos; se elige manualmente.",
+            "pt": "O modo automático tenta AnySearch primeiro e usa outra fonte conforme a região se falhar; uma fonte fixa desativa a troca. O WebRouter não precisa de chave e tenta vários serviços de busca em sequência; escolha-o manualmente."
           },
           "enum": [
             "auto",
             "anysearch",
             "baidu",
-            "duckduckgo"
+            "duckduckgo",
+            "webrouter"
           ],
           "default": "auto"
         },

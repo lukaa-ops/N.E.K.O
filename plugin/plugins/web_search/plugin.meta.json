@@ -15,12 +15,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -68,12 +69,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -130,12 +132,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -190,12 +193,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -328,12 +332,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -388,12 +393,13 @@
         "properties": {
           "backend": {
             "default": "auto",
-            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退",
+            "description": "搜索后端；auto 优先 AnySearch，anysearch 不跨引擎回退；webrouter 为免密钥多源搜索（需手动选择）",
             "enum": [
               "auto",
               "anysearch",
               "baidu",
-              "duckduckgo"
+              "duckduckgo",
+              "webrouter"
             ],
             "type": "string"
           },
@@ -439,7 +445,7 @@
   },
   "schema_version": 5,
   "sdk_version": "0.1.0",
-  "source_bytes": 122941,
+  "source_bytes": 126925,
   "source_files": [
     "__init__.py",
     "_parsing.py",
@@ -456,5 +462,5 @@
     "i18n/zh-TW.json",
     "plugin.toml"
   ],
-  "source_sha256": "1637e4cc90567ba50a8e07bc1bffe3030f0b07b73aad462e66b6a69c75c4202c"
+  "source_sha256": "51c53ae2180b642bc5c4375cf8972093df421dfb01382be2bd329eed32e462a0"
 }
